@@ -1,0 +1,374 @@
+import React from "react";
+import { motion } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Rocket, Shield, Leaf, Hammer, Atom, Network, Sun, Tent } from "lucide-react";
+
+// -------------------------------------------------
+// Data (kept separate to avoid JSX array syntax bugs)
+// -------------------------------------------------
+const visionItems: { icon: React.ComponentType<any>; title: string; text: string }[] = [
+  { icon: Rocket, title: "Mission Readiness", text: "Validate life support, radiation shielding, and deep-space ops only three days from home." },
+  { icon: Atom, title: "Science at Scale", text: "Sample polar volatiles, decode lunar history, and trial far-side astronomy concepts." },
+  { icon: Network, title: "International Canvas", text: "A modular village where nations and innovators plug in new domes and capabilities." },
+];
+
+const architectureItems: { icon: React.ComponentType<any>; title: string; text: string }[] = [
+  { icon: Tent, title: "Habitation", text: "Private crew suites, galley, hygiene, gym, and a hardened storm shelter wrapped in water walls." },
+  { icon: Hammer, title: "Ops & Lab", text: "Mission control, robotics bay, geology lab, and a dedicated dirty EVA chain with suitports." },
+  { icon: Shield, title: "Logistics/Workshop", text: "Additive manufacturing, spares, rover garage—kept separate from living spaces." },
+  { icon: Leaf, title: "Greenhouse", text: "Leafy crops, light therapy, closed‑loop studies; independent HVAC with HEPA/UV." },
+];
+
+const timelineItems: { icon: React.ComponentType<any>; title: string; text: string }[] = [
+  {
+    icon: Sun,
+    title: "Phase 0 — Robotic Prep",
+    text: "Survey site, print landing pad/roads, deploy ridge power, grade footprints, and seed comms.",
+  },
+  {
+    icon: Shield,
+    title: "Phase 1 — First Habitat",
+    text: "Land inflatables/rigids, anchor & inflate, connect ECLSS, bury with regolith, activate suitports.",
+  },
+  {
+    icon: Hammer,
+    title: "Phase 2 — Growth",
+    text: "Add greenhouse and workshop domes, expand power, start ISRU pilots and harden with printed shells.",
+  },
+];
+
+const faqs: { q: string; a: string }[] = [
+  {
+    q: "How many domes to start?",
+    a: "Four: Hab, Ops/Lab, Logistics/Workshop, Greenhouse — linked in a ring with two airlocks and a suitport module.",
+  },
+  {
+    q: "What’s the preferred shape?",
+    a: "Domes for long-term strength under regolith and thermal efficiency; corridors are buried and opaque for safety.",
+  },
+  {
+    q: "Where does the power come from?",
+    a: "Near-term ridgeline solar + batteries/fuel cells; optional fission surface power for continuous uptime.",
+  },
+  {
+    q: "What is this?",
+    a: "A non‑commercial concept preview — pure vision for the future.",
+  },
+];
+
+// ---------------------------------------------
+// Simple runtime checks (lightweight "tests")
+// ---------------------------------------------
+function runDevChecks() {
+  try {
+    if (!(Array.isArray(visionItems) && visionItems.length >= 3)) console.warn("Vision items look short or malformed");
+    if (!(Array.isArray(architectureItems) && architectureItems.length === 4)) console.warn("Architecture items should be 4");
+    if (!(Array.isArray(timelineItems) && timelineItems.length === 3)) console.warn("Timeline items should be 3");
+    if (!faqs.every((f) => typeof f.q === "string" && typeof f.a === "string")) console.warn("FAQ items must have q and a strings");
+  } catch (e) {
+    console.warn("Dev checks failed:", e);
+  }
+}
+runDevChecks();
+
+// ---------------------------------------------
+// Starfield + Aurora background
+// ---------------------------------------------
+const Starfield: React.FC<{ count?: number }> = ({ count = 220 }) => {
+  const stars = Array.from({ length: count }).map((_, i) => {
+    const left = Math.random() * 100;
+    const top = Math.random() * 100;
+    const size = Math.random() * 2 + 0.4;
+    const delay = Math.random() * 6;
+    const duration = 3 + Math.random() * 6;
+    return (
+      <div
+        key={i}
+        className="absolute rounded-full bg-white/80 shadow-[0_0_6px_1px_rgba(255,255,255,0.7)]"
+        style={{
+          left: `${left}%`,
+          top: `${top}%`,
+          width: size,
+          height: size,
+          animation: `twinkle ${duration}s ease-in-out ${delay}s infinite`
+        }}
+      />
+    );
+  });
+  return <div className="pointer-events-none absolute inset-0 overflow-hidden">{stars}</div>;
+};
+
+const Aurora: React.FC = () => (
+  <div className="absolute inset-0 pointer-events-none">
+    <div className="absolute -top-1/2 left-1/2 h-[120vh] w-[120vw] -translate-x-1/2 rounded-full bg-[conic-gradient(at_top_left,_#4f46e5_10%,_#0ea5e9_40%,_#22c55e_60%,_#a855f7_80%)] opacity-[0.18] blur-3xl" />
+    <div className="absolute bottom-[-25%] right-[-10%] h-[80vh] w-[80vw] rounded-full bg-[radial-gradient(circle_at_center,_rgba(255,215,0,0.25),_transparent_60%)] blur-2xl" />
+  </div>
+);
+
+// ---------------------------------------------
+// Helper components
+// ---------------------------------------------
+const Section: React.FC<{ id?: string; className?: string; children: React.ReactNode; }>
+  = ({ id, className = "", children }) => (
+  <section id={id} className={`relative mx-auto w-full max-w-7xl px-6 py-20 ${className}`}>
+    {children}
+  </section>
+);
+
+const Title: React.FC<{ kicker?: string; title: string; subtitle?: string; }>
+  = ({ kicker, title, subtitle }) => (
+  <div className="mx-auto mb-12 max-w-3xl text-center">
+    {kicker && (
+      <Badge className="mb-4 bg-gradient-to-r from-amber-400 to-rose-500 text-black shadow">
+        {kicker}
+      </Badge>
+    )}
+    <h2 className="text-3xl font-semibold tracking-tight text-white md:text-5xl">
+      {title}
+    </h2>
+    {subtitle && (
+      <p className="mt-4 text-lg text-white/70 md:text-xl">{subtitle}</p>
+    )}
+  </div>
+);
+
+// ---------------------------------------------
+// Main Page
+// ---------------------------------------------
+export default function App() {
+  return (
+    <div className="min-h-screen w-full scroll-smooth bg-black text-white">
+      <style>{`
+        @keyframes twinkle { 0%, 100% { opacity: .6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.4); } }
+      `}</style>
+
+      {/* Background layers */}
+      <div className="fixed inset-0 -z-10">
+        <Starfield />
+        <Aurora />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,_rgba(0,0,0,0)_20%,_rgba(0,0,0,0.65)_70%)]" />
+      </div>
+
+      {/* Nav */}
+      <header className="sticky top-0 z-40 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+          <div className="flex items-center gap-3">
+            <div className="h-9 w-9 rounded-full bg-gradient-to-br from-amber-300 via-amber-500 to-fuchsia-600 shadow-lg" />
+            <span className="text-lg font-semibold tracking-wide text-white">Tranquility Base II — Concept</span>
+          </div>
+          <nav className="hidden gap-5 md:flex">
+            <a href="#vision" className="text-white/80 hover:text-white">Vision</a>
+            <a href="#architecture" className="text-white/80 hover:text-white">Architecture</a>
+            <a href="#materials" className="text-white/80 hover:text-white">Materials</a>
+            <a href="#timeline" className="text-white/80 hover:text-white">Timeline</a>
+            <a href="#faqs" className="text-white/80 hover:text-white">FAQs</a>
+          </nav>
+        </div>
+      </header>
+
+      {/* Hero */}
+      <Section className="pt-24" id="hero">
+        <div className="grid items-center gap-10 md:grid-cols-2">
+          <div>
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8 }}
+              className="text-4xl font-semibold leading-tight md:text-6xl"
+            >Tranquility Base II Concept</motion.h1>
+            <p className="mt-6 max-w-xl text-lg text-white/75">
+              Designed for one singular goal. Space exploration. A multi-dome outpost at the lunar south pole—built with modular habitats, buried corridors, and regolith-crafted architecture.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button asChild size="lg" className="bg-amber-400 text-black hover:bg-amber-300">
+                <a href="#architecture">Explore the Base</a>
+              </Button>
+              <Button asChild size="lg" variant="secondary" className="bg-white/10 text-white hover:bg-white/20">
+                <a href="#vision">Why the Moon</a>
+              </Button>
+            </div>
+            <div className="mt-6 flex items-center gap-3 text-sm text-white/60">
+              <Shield className="h-4 w-4" />
+              <span>Concept preview — pure vision for the future.</span>
+            </div>
+          </div>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8, delay: 0.1 }}
+            className="relative"
+          >
+            <div className="absolute -inset-6 -z-10 rounded-3xl bg-gradient-to-br from-amber-500/20 to-fuchsia-600/20 blur-2xl" />
+            <div className="rounded-3xl border border-white/10 bg-white/5 p-4 shadow-2xl">
+              <div className="aspect-[16/10] w-full rounded-2xl bg-[radial-gradient(circle_at_60%_40%,_rgba(255,215,0,0.4),_transparent_35%),_radial-gradient(circle_at_30%_70%,_rgba(168,85,247,0.35),_transparent_40%),_linear-gradient(to_bottom,_rgba(255,255,255,0.06),_rgba(255,255,255,0.02))]">
+                {/* Stylized Moon + Domes illustration */}
+                <svg viewBox="0 0 800 500" className="h-full w-full">
+                  <defs>
+                    <radialGradient id="moon" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stopColor="#fff" stopOpacity="0.9" />
+                      <stop offset="100%" stopColor="#d1d5db" stopOpacity="0.35" />
+                    </radialGradient>
+                  </defs>
+                  <circle cx="620" cy="110" r="70" fill="url(#moon)" opacity="0.85" />
+                  <g opacity="0.9">
+                    <ellipse cx="200" cy="410" rx="160" ry="30" fill="rgba(0,0,0,0.45)" />
+                    <ellipse cx="420" cy="420" rx="180" ry="32" fill="rgba(0,0,0,0.45)" />
+                    <ellipse cx="610" cy="430" rx="120" ry="24" fill="rgba(0,0,0,0.45)" />
+                    <g>
+                      <circle cx="200" cy="360" r="80" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.25)" />
+                      <circle cx="420" cy="370" r="90" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.25)" />
+                      <circle cx="610" cy="380" r="65" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.25)" />
+                      <rect x="280" y="355" width="160" height="18" rx="9" fill="rgba(255,255,255,0.12)" />
+                    </g>
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </Section>
+
+      {/* Vision */}
+      <Section id="vision">
+        <Title kicker="Why the Moon" title="A proving ground for Mars—an icon for Earth" subtitle="Science. Sustainability. Human spirit. The Artemis-era outpost blends elegance with engineering to push civilization outward." />
+        <div className="grid gap-6 md:grid-cols-3">
+          {visionItems.map(({ icon: Icon, title, text }, i) => (
+            <Card key={i} className="border-white/10 bg-white/5 backdrop-blur">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-3 text-white">
+                  <Icon className="h-5 w-5 text-amber-400" /> {title}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-white/70">{text}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </Section>
+
+      {/* Architecture */}
+      <Section id="architecture">
+        <Title kicker="Architecture" title="Multi‑dome elegance, engineered for survival" subtitle="Four foundational domes ringed by berms and linked by buried corridors create redundancy, comfort, and room to grow." />
+        <div className="grid gap-6 md:grid-cols-4">
+          {architectureItems.map(({ icon: Icon, title, text }, i) => (
+            <Card key={i} className="border-white/10 bg-gradient-to-br from-white/10 to-white/5">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-3 text-white">
+                  <Icon className="h-5 w-5 text-amber-300" /> {title}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-white/70">{text}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+        <div className="mt-10 grid gap-6 md:grid-cols-2">
+          <Card className="border-white/10 bg-white/5">
+            <CardHeader>
+              <CardTitle className="text-white">Shielding & Safety</CardTitle>
+            </CardHeader>
+            <CardContent className="text-white/70">
+              <ul className="list-disc space-y-2 pl-5">
+                <li>≥ 1–2 m regolith over domes; buried, opaque corridors with isolation valves.</li>
+                <li>Two airlocks + suitport module; mesh topology enables alternate egress routes.</li>
+                <li>Hardened shelter between Hab and Ops with polyethylene/water walls.</li>
+              </ul>
+            </CardContent>
+          </Card>
+          <Card className="border-white/10 bg-white/5">
+            <CardHeader>
+              <CardTitle className="text-white">Operations & Logistics</CardTitle>
+            </CardHeader>
+            <CardContent className="text-white/70">
+              <ul className="list-disc space-y-2 pl-5">
+                <li>Landing pad ≥ 2–5 km standoff; sintered pad + berms to tame dust plumes.</li>
+                <li>Power farm upwind on ridge; dust‑tolerant radiators behind berm shields.</li>
+                <li>Pressurized rover garage with decon line and nitrogen purge capability.</li>
+              </ul>
+            </CardContent>
+          </Card>
+        </div>
+      </Section>
+
+      {/* Materials & ISRU */}
+      <Section id="materials">
+        <Title kicker="Materials & ISRU" title="From Earth‑launched elegance to Moon‑made strength" subtitle="Start with premium inflatables and composites; evolve into 3D‑printed regolith shells, basalt fiber, and lunar glass." />
+        <div className="grid gap-6 md:grid-cols-3">
+          <Card className="border-white/10 bg-white/5">
+            <CardHeader><CardTitle className="text-white">Imported (Near‑Term)</CardTitle></CardHeader>
+            <CardContent className="text-white/70">
+              <ul className="list-disc space-y-2 pl-5">
+                <li>Inflatable shells (Vectran/Kevlar/Nextel) or rigid composites.</li>
+                <li>Polyethylene liners & water tanks for radiation buffering.</li>
+                <li>High‑reliability avionics, batteries, radiators.</li>
+              </ul>
+            </CardContent>
+          </Card>
+          <Card className="border-white/10 bg-white/5">
+            <CardHeader><CardTitle className="text-white">Made on the Moon (Mid‑Term)</CardTitle></CardHeader>
+            <CardContent className="text-white/70">
+              <ul className="list-disc space-y-2 pl-5">
+                <li>Sintered regolith pavers for pads, roads, and berms.</li>
+                <li>3D‑printed vaults/domes; regolith‑derived glass & ceramics.</li>
+                <li>Basalt fiber reinforcement; oxygen extraction from regolith.</li>
+              </ul>
+            </CardContent>
+          </Card>
+          <Card className="border-white/10 bg-white/5">
+            <CardHeader><CardTitle className="text-white">Power & Thermal</CardTitle></CardHeader>
+            <CardContent className="text-white/70">
+              <ul className="list-disc space-y-2 pl-5">
+                <li>Solar arrays on near‑continuous‑light ridges; battery/fuel cells for night.</li>
+                <li>Optional fission surface power to ride through 14‑day nights.</li>
+                <li>Dust‑hardened radiators; in‑situ wash/brush systems.</li>
+              </ul>
+            </CardContent>
+          </Card>
+        </div>
+      </Section>
+
+      {/* Timeline */}
+      <Section id="timeline">
+        <Title kicker="Timeline" title="From robots to residency" subtitle="A phased path that compounds capability without compromising safety." />
+        <div className="grid gap-6 md:grid-cols-3">
+          {timelineItems.map(({ icon: Icon, title, text }, i) => (
+            <Card key={i} className="border-white/10 bg-white/5">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-3 text-white"><Icon className="h-5 w-5 text-amber-300" /> {title}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-white/70">{text}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </Section>
+
+      {/* FAQs */}
+      <Section id="faqs">
+        <Title kicker="FAQs" title="Just the essentials" subtitle="A pure vision for the future." />
+        <div className="mx-auto max-w-3xl space-y-6">
+          {faqs.map((item, i) => (
+            <Card key={i} className="border-white/10 bg-white/5">
+              <CardHeader>
+                <CardTitle className="text-white">{item.q}</CardTitle>
+              </CardHeader>
+              <CardContent className="text-white/70">{item.a}</CardContent>
+            </Card>
+          ))}
+        </div>
+      </Section>
+
+      {/* Footer */}
+      <footer className="border-t border-white/10 bg-black/60 py-10 text-center text-sm text-white/60">
+        <div className="mx-auto max-w-7xl px-6">
+          <p>© {new Date().getFullYear()} Tranquility Base II — Concept Experience. All imagery illustrative. This is a non‑commercial exploration of ideas.</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
